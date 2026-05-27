@@ -16,9 +16,11 @@ builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 
-var connectionString = builder.Configuration.GetConnectionString("ConexaoPadrao");
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IAlunosRepository, AlunoRepository>();
 builder.Services.AddScoped<IAlunoService, AlunoService>();
@@ -93,7 +95,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -104,5 +106,9 @@ app.UseAuthorization();
 //app.UseCors("AllowAll");
 
 app.MapControllers();
+
+var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
+
+app.Urls.Add($"http://*:{port}");
 
 app.Run();
